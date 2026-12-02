@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>최애 연말정산 표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 덕질 기록처럼 다정하고 신나게, 그러나 정리는 깔끔하게
+   IDEA: 연말에 SNS에 올리는 12칸 "월별 최애 정산표" 그 자체
+   PICTURE: 12개의 월 카드, 사진이 퍼센트만큼 폭을 차지하는 사진 띠
+   COLOUR and TYPE: 테마 색 하나가 배경 띠와 강조를 이끈다 / Do Hyeon 제목·숫자 + IBM Plex Sans KR 본문
+   LAYOUT: 상단 제목과 도구 막대, 아래 4·3·2·1열로 접히는 월 그리드 */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1b1418);--card:light-dark(#fff,#261d22);--ink:light-dark(#2a1f25,#f6eef2);--mute:light-dark(#8a7480,#b3a1ab);--line:light-dark(#f0dce5,#3b2d34);--ac:#ff5c93;--ac2:#ffd3e2;--ok:#1f9d6b;--bad:#e0453a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+.top{background:var(--ac);color:#fff;padding-bottom:clamp(56px,7vw,88px)}
+.wrap{max-width:1240px;margin:0 auto}
+.ttl{font:clamp(32px,5vw,52px)/1.05 "Do Hyeon",sans-serif;background:none;border:0;color:inherit;width:100%;padding:0;outline:none;border-bottom:2px dashed transparent}
+.ttl:focus{border-bottom-color:rgba(255,255,255,.7)}
+.sub{font:17px/1.4 "IBM Plex Sans KR",sans-serif;background:none;border:0;color:inherit;opacity:.92;width:100%;margin-top:6px;padding:4px 0;outline:none;border-bottom:1px dashed transparent}
+.sub:focus{border-bottom-color:rgba(255,255,255,.7)}
+.ttl::placeholder,.sub::placeholder{color:rgba(255,255,255,.65)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.sw{display:flex;gap:6px;margin-right:auto}
+.sw button{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.5);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.btn{font:600 15px/1 "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;background:#fff;color:#2a1f25}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2a1f25;outline-offset:2px}
+.note{font-size:13px;opacity:.85;margin:12px 0 0}
+main{margin-top:calc(-1 * clamp(40px,6vw,72px))}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mo{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(80,20,50,.08);display:flex;flex-direction:column;gap:10px}
+.mo>header{display:flex;align-items:baseline;justify-content:space-between}
+.mo h2{font:26px/1 "Do Hyeon",sans-serif;margin:0;color:var(--ac)}
+.tot{font-size:13px;font-weight:600;white-space:nowrap}
+.tot.ok{color:var(--ok)}.tot.bad{color:var(--bad)}.tot.none{color:var(--mute)}
+.strip{display:flex;gap:3px;height:200px;border-radius:12px;overflow:hidden;background:var(--line)}
+.pic{position:relative;overflow:hidden;background:var(--ac2);display:grid;place-items:center;transition:flex-grow .35s ease}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .ini{font:40px/1 "Do Hyeon",sans-serif;color:var(--ac)}
+.pic .pp{position:absolute;top:6px;left:6px;background:var(--ac);color:#fff;font:15px/1 "Do Hyeon",sans-serif;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.pic .nm{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;color:#fff;font-size:13px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{flex:1;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:10px}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) 72px 36px;gap:6px;align-items:center}
+.up{width:48px;height:48px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;cursor:pointer;overflow:hidden;color:var(--mute);font-size:12px;position:relative;background:var(--bg)}
+.up.drag{border-color:var(--ac)}
+.up img{width:100%;height:100%;object-fit:cover}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.row input[type=text],.row .pcw input{font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.pcw{position:relative}.pcw input{padding-right:22px!important;text-align:right}
+.pcw span{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
+.x{width:36px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;border-radius:8px}
+.x:hover{color:var(--bad)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sm{font:600 14px "IBM Plex Sans KR",sans-serif;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.sm.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+body.view .ed{display:none}
+body.view .strip{height:240px}
+.modal{position:fixed;inset:0;background:rgba(20,10,15,.6);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;max-width:min(900px,100%);max-height:90vh;overflow:auto}
+.box img{width:100%;border-radius:10px;display:block;margin:10px 0}
+.box p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1f25;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.pic{transition:none}}
+</style>
+</head>
+<body>
+<div class="band top"><div class="wrap">
+  <input class="ttl" id="ttl" aria-label="표 제목" placeholder="2026 최애 연말정산">
+  <input class="sub" id="sub" aria-label="부제목" placeholder="닉네임이나 한 줄 소감을 적어 주세요">
+  <div class="bar">
+    <div class="sw" id="sw" aria-label="테마 색"></div>
+    <button class="btn ghost" id="mode">완성본 보기</button>
+    <button class="btn" id="png">이미지로 저장</button>
+    <button class="btn ghost" id="bk">백업 저장</button>
+    <label class="btn ghost" style="display:inline-flex;align-items:center">백업 불러오기<input type="file" id="rs" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <button class="btn ghost" id="clr">전체 비우기</button>
+  </div>
+  <p class="note">입력한 내용과 사진은 이 브라우저에 자동 저장돼요. 다른 기기에서 이어 쓰려면 ‘백업 저장’ 파일을 불러오세요.</p>
+</div></div>
+<main class="band" style="padding-top:0"><div class="wrap"><div class="grid" id="grid"></div></div></main>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const THEMES=[['#ff5c93','#ffd3e2'],['#8b6cf0','#e2d9ff'],['#16a589','#c9f0e4'],['#ff8a3d','#ffe0c7'],['#3a7bea','#d3e3ff'],['#2a1f25','#e8dde2']];
+const blank=()=>({title:'',sub:'',theme:0,months:Array.from({length:12},()=>({chars:[]}))});
+let S=blank();
+S.months[0].chars=[{name:'예시 캐릭터 A',pct:70,img:''},{name:'예시 캐릭터 B',pct:30,img:''}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Math.round(Number(v));return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0};
+const total=m=>m.chars.reduce((a,c)=>a+num(c.pct),0);
+
+/* 저장: IndexedDB */
+let dbp=null;
+function idb(){if(!dbp)dbp=new Promise((res,rej)=>{try{const q=indexedDB.open('fav-recap',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});return dbp}
+async function load(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('s').objectStore('s').get('state');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+let st=null;
+function save(){clearTimeout(st);st=setTimeout(async()=>{try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){}},350)}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+function applyTheme(){const [a,b]=THEMES[S.theme]||THEMES[0];document.documentElement.style.setProperty('--ac',a);document.documentElement.style.setProperty('--ac2',b);
+  $('sw').innerHTML=THEMES.map((t,i)=>`<button style="background:${t[0]}" data-t="${i}" aria-label="테마 ${i+1}" aria-pressed="${i===S.theme}"></button>`).join('')}
+
+function stripHTML(m){
+  if(!m.chars.length)return '<div class="empty">아직 비어 있어요<br>아래에서 캐릭터를 추가하세요</div>';
+  const t=total(m);
+  return m.chars.map(c=>{const g=t?num(c.pct):1;if(t&&!g)return '';
+    const ini=esc((c.name||'?').trim().charAt(0)||'?');
+    return `<div class="pic" style="flex:${g} 1 0">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}">`:`<span class="ini">${ini}</span>`}<span class="pp">${num(c.pct)}%</span>${c.name?`<span class="nm">${esc(c.name)}</span>`:''}</div>`}).join('');
+}
+function totHTML(m){const t=total(m);if(!m.chars.length)return['none','—'];return t===100?['ok','합계 100% ✓']:['bad',`합계 ${t}% · ${t<100?100-t+'% 남음':t-100+'% 초과'}`]}
+function updateCard(i){const card=document.querySelector(`.mo[data-m="${i}"]`);if(!card)return;const m=S.months[i];
+  card.querySelector('.strip').innerHTML=stripHTML(m);const [c,t]=totHTML(m);const e=card.querySelector('.tot');e.className='tot '+c;e.textContent=t}
+function cardHTML(m,i){const [c,t]=totHTML(m);
+  return `<section class="mo" data-m="${i}"><header><h2>${i+1}월</h2><span class="tot ${c}">${esc(t)}</span></header>
+  <div class="strip">${stripHTML(m)}</div>
+  <div class="ed">${m.chars.map((ch,j)=>`<div class="row" data-c="${j}">
+    <label class="up" title="사진 넣기 (끌어다 놓아도 돼요)">${ch.img?`<img src="${esc(ch.img)}" alt="">`:'+사진'}<input type="file" accept="image/*" aria-label="${i+1}월 ${j+1}번째 캐릭터 사진"></label>
+    <input type="text" class="nmi" value="${esc(ch.name)}" placeholder="캐릭터 이름" aria-label="캐릭터 이름">
+    <div class="pcw"><input type="number" inputmode="numeric" class="pci" min="0" max="100" value="${num(ch.pct)}" aria-label="좋아한 비율"><span>%</span></div>
+    <button class="x" data-a="del" aria-label="삭제">×</button></div>`).join('')}
+  <div class="acts"><button class="sm pri" data-a="add">+ 캐릭터</button>${m.chars.length>1?'<button class="sm" data-a="eq">똑같이 나누기</button><button class="sm" data-a="fill">남은 % 마지막에</button>':''}${i>0&&!m.chars.length&&S.months[i-1].chars.length?'<button class="sm" data-a="copy">지난달 그대로</button>':''}</div></div></section>`}
+function render(){$('grid').innerHTML=S.months.map(cardHTML).join('');$('ttl').value=S.title;$('sub').value=S.sub;applyTheme()}
+
+/* 사진 줄이기 */
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=520,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function setImg(i,j,file){if(!file||!file.type.startsWith('image/')){toast('이미지 파일만 넣을 수 있어요');return}
+  try{S.months[i].chars[j].img=await shrink(file);save();render()}catch(e){toast('사진을 읽지 못했어요')}}
+
+const pos=el=>{const card=el.closest('.mo'),row=el.closest('.row');return[card?+card.dataset.m:-1,row?+row.dataset.c:-1]};
+const grid=$('grid');
+grid.addEventListener('input',e=>{const [i,j]=pos(e.target);if(j<0)return;const ch=S.months[i].chars[j];
+  if(e.target.classList.contains('nmi'))ch.name=e.target.value;else if(e.target.classList.contains('pci'))ch.pct=num(e.target.value);else return;updateCard(i);save()});
+grid.addEventListener('change',e=>{if(e.target.type==='file'){const [i,j]=pos(e.target);setImg(i,j,e.target.files[0])}else if(e.target.classList.contains('pci')){e.target.value=num(e.target.value)}});
+grid.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [i,j]=pos(b);const m=S.months[i];const a=b.dataset.a;
+  if(a==='add'){const left=Math.max(0,100-total(m));m.chars.push({name:'',pct:left,img:''})}
+  else if(a==='del')m.chars.splice(j,1);
+  else if(a==='eq'){const n=m.chars.length,base=Math.floor(100/n);m.chars.forEach((c,k)=>c.pct=base+(k<100-base*n?1:0))}
+  else if(a==='fill'){const last=m.chars[m.chars.length-1];const rest=m.chars.slice(0,-1).reduce((s,c)=>s+num(c.pct),0);last.pct=Math.max(0,100-rest)}
+  else if(a==='copy')m.chars=JSON.parse(JSON.stringify(S.months[i-1].chars));
+  save();render();if(a==='add'){const r=document.querySelectorAll(`.mo[data-m="${i}"] .nmi`);r[r.length-1]?.focus()}});
+['dragover','dragleave','drop'].forEach(ev=>grid.addEventListener(ev,e=>{const up=e.target.closest('.up');if(!up)return;e.preventDefault();
+  if(ev==='dragover')up.classList.add('drag');else up.classList.remove('drag');if(ev==='drop'){const [i,j]=pos(up);setImg(i,j,e.dataTransfer.files[0])}}));
+
+$('ttl').addEventListener('input',e=>{S.title=e.target.value;save()});
+$('sub').addEventListener('input',e=>{S.sub=e.target.value;save()});
+$('sw').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.theme=+b.dataset.t;applyTheme();save()});
+$('mode').addEventListener('click',()=>{const v=document.body.classList.toggle('view');$('mode').textContent=v?'편집하기':'완성본 보기'});
+
+/* 모달 */
+const modal=$('modal');
+function openModal(html){$('mbox').innerHTML=html;modal.classList.add('on');$('mbox').querySelector('button')?.focus()}
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.remove('on');
+  const ok=e.target.closest('[data-ok]');if(ok){modal.classList.remove('on');ok._fn?.()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+function confirmBox(msg,fn){openModal(`<p>${esc(msg)}</p><div class="acts" style="margin-top:12px"><button class="sm pri" data-ok>네, 비울게요</button><button class="sm" data-close>취소</button></div>`);$('mbox').querySelector('[data-ok]')._fn=fn}
+$('clr').addEventListener('click',()=>confirmBox('12개월의 캐릭터와 사진을 모두 지울까요? 되돌릴 수 없어요.',()=>{S=blank();save();render();toast('모두 비웠어요')}));
+
+/* 다운로드 */
+let dl=null;
+(async()=>{try{if(window.claude?.use)dl=await window.claude.use('downloads')}catch(e){}})();
+async function offer(filename,blob,fallbackHTML){
+  if(dl){try{await dl.save({filename,data:blob});toast('저장했어요');return}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message)))return}}
+  if(!window.claude&&blob){try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('저장했어요');return}catch(e){}}
+  openModal(fallbackHTML)}
+
+/* 이미지 만들기 */
+const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+function rr(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+function fitText(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+async function makePNG(){
+  await document.fonts.ready;
+  const [ac,ac2]=THEMES[S.theme]||THEMES[0];
+  const COLS=4,CW=300,CH=330,G=18,P=44,HEAD=S.sub?150:120;
+  const W=P*2+COLS*CW+(COLS-1)*G,H=HEAD+P+3*CH+2*G+P+10;
+  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
+  x.fillStyle=ac;x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.font='52px "Do Hyeon"';x.textBaseline='top';x.fillText(fitText(x,S.title||'2026 최애 연말정산',W-P*2),P,P);
+  if(S.sub){x.font='20px "IBM Plex Sans KR"';x.globalAlpha=.9;x.fillText(fitText(x,S.sub,W-P*2),P,P+66);x.globalAlpha=1}
+  for(let i=0;i<12;i++){const m=S.months[i],cx=P+(i%COLS)*(CW+G),cy=HEAD+P/2+Math.floor(i/COLS)*(CH+G);
+    x.fillStyle='#fff';rr(x,cx,cy,CW,CH,18);x.fill();
+    x.fillStyle=ac;x.font='28px "Do Hyeon"';x.fillText(`${i+1}월`,cx+16,cy+14);
+    const sx=cx+12,sy=cy+54,sw=CW-24,sh=CH-66;
+    x.save();rr(x,sx,sy,sw,sh,12);x.clip();x.fillStyle='#f2eef0';x.fillRect(sx,sy,sw,sh);
+    const t=total(m);const list=m.chars.filter(ch=>!t||num(ch.pct)>0);
+    if(!list.length){x.fillStyle='#b9aab2';x.font='16px "IBM Plex Sans KR"';x.textAlign='center';x.fillText('—',sx+sw/2,sy+sh/2-10);x.textAlign='left'}
+    const gap=3,avail=sw-gap*(list.length-1);let px=sx;
+    for(const ch of list){const w=avail*(t?num(ch.pct)/t:1/list.length);
+      x.save();x.beginPath();x.rect(px,sy,w,sh);x.clip();x.fillStyle=ac2;x.fillRect(px,sy,w,sh);
+      const im=ch.img?await loadImg(ch.img):null;
+      if(im){const k=Math.max(w/im.width,sh/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,px+(w-iw)/2,sy+(sh-ih)/2,iw,ih)}
+      else{x.fillStyle=ac;x.font='44px "Do Hyeon"';x.textAlign='center';x.textBaseline='middle';x.fillText((ch.name||'?').trim().charAt(0)||'?',px+w/2,sy+sh/2);x.textAlign='left';x.textBaseline='top'}
+      if(ch.name&&w>36){const gr=x.createLinearGradient(0,sy+sh-50,0,sy+sh);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=gr;x.fillRect(px,sy+sh-50,w,50);
+        x.fillStyle='#fff';x.font='600 14px "IBM Plex Sans KR"';x.textBaseline='bottom';x.fillText(fitText(x,ch.name,w-12),px+6,sy+sh-7);x.textBaseline='top'}
+      const lab=num(ch.pct)+'%';x.font='16px "Do Hyeon"';const lw=x.measureText(lab).width+14;
+      if(w>lw+8){x.fillStyle=ac;rr(x,px+6,sy+6,lw,24,12);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(lab,px+13,sy+18.5);x.textBaseline='top'}
+      x.restore();px+=w+gap}
+    x.restore()}
+  return c;
+}
+$('png').addEventListener('click',async()=>{const b=$('png');b.disabled=true;b.textContent='만드는 중…';
+  try{const c=await makePNG();const url=c.toDataURL('image/png');const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    await offer('최애-연말정산.png',blob,`<p><b>완성된 표예요.</b> 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img src="${url}" alt="월별 최애 연말정산 표"><button class="sm pri" data-close>닫기</button>`)}
+  catch(e){toast('이미지를 만들지 못했어요')}finally{b.disabled=false;b.textContent='이미지로 저장'}});
+$('bk').addEventListener('click',async()=>{const data=JSON.stringify({app:'fav-recap',v:1,...S});const blob=new Blob([data],{type:'application/json'});
+  await offer('최애-연말정산-백업.json',blob,`<p>이 브라우저에서는 파일 저장이 막혀 있어요. 대신 같은 브라우저에는 자동 저장되고 있어요.</p><button class="sm pri" data-close>닫기</button>`)});
+$('rs').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
+  if(!Array.isArray(d.months)||d.months.length!==12)throw 0;
+  S={title:String(d.title||''),sub:String(d.sub||''),theme:num(d.theme)%THEMES.length,months:d.months.map(m=>({chars:(Array.isArray(m?.chars)?m.chars:[]).map(c=>({name:String(c?.name||''),pct:num(c?.pct),img:/^data:image\//.test(c?.img||'')?c.img:''}))}))};
+  save();render();toast('백업을 불러왔어요')}catch(err){toast('백업 파일이 아니에요')}};r.readAsText(f);e.target.value=''});
+
+render();
+load().then(d=>{if(d&&Array.isArray(d.months)&&d.months.length===12){S=d;render()}});
+}
+</script>
+</body>
+</html>
